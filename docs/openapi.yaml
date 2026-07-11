@@ -1,0 +1,467 @@
+openapi: 3.0.3
+info:
+  title: Distributed Job Scheduler API
+  version: 1.0.0
+  description: >
+    Production-grade REST API for a distributed job scheduling platform:
+    organizations, projects, queues, jobs, workers, retry policies,
+    scheduled (cron/recurring) jobs, dead letter queue, metrics, and audit logs.
+servers:
+  - url: http://localhost:4000/api/v1
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: {}
+    Job:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        queueId: { type: string, format: uuid }
+        name: { type: string }
+        type: { type: string, enum: [IMMEDIATE, DELAYED, SCHEDULED, CRON, RECURRING, BATCH] }
+        status: { type: string, enum: [PENDING, WAITING, ACTIVE, COMPLETED, FAILED, RETRYING, DELAYED, DEAD, CANCELLED] }
+        payload: { type: object }
+        priority: { type: integer }
+        attempts: { type: integer }
+        maxAttempts: { type: integer }
+        runAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+    Queue:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        state: { type: string, enum: [ACTIVE, PAUSED] }
+        concurrencyLimit: { type: integer }
+        maxWorkers: { type: integer }
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, name]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                name: { type: string }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, properties: { accessToken: { type: string }, refreshToken: { type: string } } } } } }
+        '409': { description: Email already registered, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /auth/login:
+    post:
+      summary: Log in with email/password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: OK }
+        '401': { description: Invalid credentials }
+
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token for a new access/refresh pair
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200': { description: OK }
+        '401': { description: Invalid or expired refresh token }
+
+  /auth/me:
+    get:
+      summary: Get the authenticated user
+      responses:
+        '200': { description: OK }
+
+  /organizations:
+    post:
+      summary: Create an organization (caller becomes OWNER)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, slug]
+              properties:
+                name: { type: string }
+                slug: { type: string }
+      responses:
+        '201': { description: Created }
+    get:
+      summary: List organizations the caller belongs to
+      responses:
+        '200': { description: OK }
+
+  /organizations/{organizationId}/projects:
+    post:
+      summary: Create a project (requires DEVELOPER role or higher)
+      parameters:
+        - { name: organizationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, slug]
+              properties:
+                name: { type: string }
+                slug: { type: string }
+                description: { type: string }
+      responses:
+        '201': { description: Created }
+        '403': { description: Insufficient role }
+    get:
+      summary: List projects in an organization (paginated)
+      parameters:
+        - { name: organizationId, in: path, required: true, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: OK }
+
+  /projects/{projectId}/queues:
+    post:
+      summary: Create a queue
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                concurrencyLimit: { type: integer }
+                maxWorkers: { type: integer }
+                retryPolicyId: { type: string }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Queue' }
+    get:
+      summary: List queues in a project
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}:
+    get:
+      summary: Get queue detail
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    patch:
+      summary: Update queue settings (concurrency, max workers, retry policy)
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}/pause:
+    post:
+      summary: Pause a queue (workers stop claiming new jobs)
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}/resume:
+    post:
+      summary: Resume a paused queue
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}/jobs:
+    post:
+      summary: Enqueue a job
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, payload, type]
+              properties:
+                name: { type: string }
+                payload: { type: object }
+                type: { type: string, enum: [IMMEDIATE, DELAYED, SCHEDULED, RECURRING, BATCH] }
+                priority: { type: integer }
+                runAt: { type: string, format: date-time }
+                maxAttempts: { type: integer }
+                retryPolicyId: { type: string }
+                idempotencyKey: { type: string }
+                timeoutMs: { type: integer }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+    get:
+      summary: List jobs in a queue (paginated, filterable, sortable)
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: name, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+        - { name: sortBy, in: query, schema: { type: string } }
+        - { name: sortDir, in: query, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}/jobs/batch:
+    post:
+      summary: Enqueue a batch of jobs atomically
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jobs]
+              properties:
+                jobs:
+                  type: array
+                  items: { type: object }
+      responses:
+        '201': { description: Created }
+
+  /jobs/{jobId}:
+    get:
+      summary: Get job detail including executions and recent logs
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /jobs/{jobId}/cancel:
+    post:
+      summary: Cancel a pending/waiting job
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /jobs/{jobId}/retry:
+    post:
+      summary: Force an immediate retry of a job
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /jobs/{jobId}/logs:
+    get:
+      summary: Get structured logs emitted during job execution
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}/scheduled-jobs:
+    post:
+      summary: Create a cron or fixed-interval recurring job template
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, jobTemplate]
+              properties:
+                name: { type: string }
+                jobTemplate: { type: object }
+                cronExpression: { type: string, example: "0 2 * * *" }
+                intervalMs: { type: integer }
+                timezone: { type: string, example: "Asia/Kolkata" }
+      responses:
+        '201': { description: Created }
+    get:
+      summary: List scheduled job templates for a queue
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /scheduled-jobs/{scheduledJobId}:
+    patch:
+      summary: Enable/disable a scheduled job
+      parameters:
+        - { name: scheduledJobId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    delete:
+      summary: Delete a scheduled job template
+      parameters:
+        - { name: scheduledJobId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: No Content }
+
+  /queues/{queueId}/workers:
+    get:
+      summary: List workers registered for a queue with their latest heartbeat
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /workers/{workerId}:
+    get:
+      summary: Get worker detail with heartbeat history
+      parameters:
+        - { name: workerId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /retry-policies:
+    post:
+      summary: Create a reusable retry policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, strategy, baseDelayMs, maxDelayMs, maxAttempts]
+              properties:
+                name: { type: string }
+                strategy: { type: string, enum: [FIXED, LINEAR, EXPONENTIAL] }
+                baseDelayMs: { type: integer }
+                maxDelayMs: { type: integer }
+                maxAttempts: { type: integer }
+                jitter: { type: boolean }
+      responses:
+        '201': { description: Created }
+    get:
+      summary: List retry policies
+      responses:
+        '200': { description: OK }
+
+  /retry-policies/{retryPolicyId}:
+    get:
+      summary: Get a retry policy
+      parameters:
+        - { name: retryPolicyId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    patch:
+      summary: Update a retry policy
+      parameters:
+        - { name: retryPolicyId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}/dead-letters:
+    get:
+      summary: List dead-lettered jobs for a queue (paginated)
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: OK }
+
+  /dead-letters/{deadLetterId}/reprocess:
+    post:
+      summary: Requeue a dead-lettered job for another attempt
+      parameters:
+        - { name: deadLetterId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}/metrics/summary:
+    get:
+      summary: Status breakdown, success/failure rate, avg execution time
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}/metrics/throughput:
+    get:
+      summary: Completed-jobs-per-minute over a time window
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+        - { name: minutes, in: query, schema: { type: integer, default: 60 } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}/metrics/workers:
+    get:
+      summary: Per-worker utilization (active jobs / concurrency)
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /queues/{queueId}/metrics/retries:
+    get:
+      summary: Retry rate and totals for a queue
+      parameters:
+        - { name: queueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /organizations/{organizationId}/audit-logs:
+    get:
+      summary: List audit log entries for an organization (requires ADMIN role)
+      parameters:
+        - { name: organizationId, in: path, required: true, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Insufficient role }

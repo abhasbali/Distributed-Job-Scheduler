@@ -1,0 +1,57 @@
+<svg viewBox="0 0 1300 850" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="1300" height="850" fill="#0a0c14"/>
+<text x="40" y="35" fill="#f1f5f9" font-size="20" font-weight="600">Deployment Topology</text>
+<text x="40" y="56" fill="#94a3b8" font-size="12">Docker Compose (shown) or Kubernetes — each container maps 1:1 to a Deployment/StatefulSet</text>
+<rect x="30" y="90" width="1240" height="720" rx="16" fill="none" stroke="#4c1d95" stroke-dasharray="6 4"/>
+<text x="50" y="115" fill="#8b5cf6" font-size="13" font-weight="600">DOCKER HOST / KUBERNETES NAMESPACE</text>
+<rect x="70" y="140" width="220" height="70" rx="12" fill="#252840" stroke="#8b5cf6" stroke-width="1.4"/>
+<text x="180.0" y="169.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">nginx (reverse proxy)</text>
+<text x="180.0" y="189.0" fill="#94a3b8" font-size="10" text-anchor="middle">ports 80/443 → 3000/4000</text>
+<rect x="70" y="250" width="220" height="70" rx="12" fill="#164e63" stroke="#22d3ee" stroke-width="1.4"/>
+<text x="180.0" y="279.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">frontend</text>
+<text x="180.0" y="299.0" fill="#94a3b8" font-size="10" text-anchor="middle">Next.js · port 3000</text>
+<rect x="340" y="250" width="220" height="70" rx="12" fill="#3b0764" stroke="#8b5cf6" stroke-width="1.4"/>
+<text x="450.0" y="279.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">api (x N replicas)</text>
+<text x="450.0" y="299.0" fill="#94a3b8" font-size="10" text-anchor="middle">Express · port 4000</text>
+<rect x="340" y="340" width="220" height="70" rx="12" fill="#083344" stroke="#22d3ee" stroke-width="1.4"/>
+<text x="450.0" y="369.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">worker (x N replicas)</text>
+<text x="450.0" y="389.0" fill="#94a3b8" font-size="10" text-anchor="middle">per-queue concurrency</text>
+<rect x="340" y="430" width="220" height="70" rx="12" fill="#78350f" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="450.0" y="459.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">scheduler (singleton)</text>
+<text x="450.0" y="479.0" fill="#94a3b8" font-size="10" text-anchor="middle">cron tick + heartbeat sweep</text>
+<rect x="650" y="250" width="200" height="70" rx="12" fill="#831843" stroke="#ec4899" stroke-width="1.4"/>
+<text x="750.0" y="279.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">postgres</text>
+<text x="750.0" y="299.0" fill="#94a3b8" font-size="10" text-anchor="middle">primary · port 5432</text>
+<rect x="650" y="340" width="200" height="70" rx="12" fill="#831843" stroke="#ec4899" stroke-width="1.4"/>
+<text x="750.0" y="369.0" fill="#fbcfe8" font-size="13" font-weight="600" text-anchor="middle">postgres-replica</text>
+<text x="750.0" y="389.0" fill="#94a3b8" font-size="10" text-anchor="middle">read-only (optional)</text>
+<rect x="650" y="430" width="200" height="70" rx="12" fill="#7c1d1d" stroke="#f87171" stroke-width="1.4"/>
+<text x="750.0" y="459.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">redis</text>
+<text x="750.0" y="479.0" fill="#94a3b8" font-size="10" text-anchor="middle">rate limiting/cache · 6379</text>
+<rect x="940" y="250" width="260" height="70" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+<text x="1070.0" y="279.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">migrate (one-shot job)</text>
+<text x="1070.0" y="299.0" fill="#94a3b8" font-size="10" text-anchor="middle">prisma migrate deploy + seed</text>
+<rect x="940" y="340" width="260" height="70" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+<text x="1070.0" y="369.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">volume: postgres_data</text>
+<text x="1070.0" y="389.0" fill="#94a3b8" font-size="10" text-anchor="middle">durable storage</text>
+<rect x="940" y="430" width="260" height="70" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+<text x="1070.0" y="459.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">observability sidecars</text>
+<text x="1070.0" y="479.0" fill="#94a3b8" font-size="10" text-anchor="middle">log shipper / metrics scraper (optional)</text>
+<defs><marker id="arrowhead" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#94a3b8"/></marker></defs>
+<line x1="180" y1="210" x2="180" y2="250" stroke="#94a3b8" stroke-width="1.4"  marker-end="url(#arrowhead)"/>
+<line x1="290" y1="175" x2="340" y2="250" stroke="#94a3b8" stroke-width="1.4"  marker-end="url(#arrowhead)"/>
+<line x1="450" y1="320" x2="450" y2="340" stroke="#22d3ee" stroke-width="1.4"  marker-end="url(#arrowhead)"/>
+<line x1="450" y1="410" x2="450" y2="430" stroke="#f59e0b" stroke-width="1.4"  marker-end="url(#arrowhead)"/>
+<line x1="560" y1="285" x2="650" y2="285" stroke="#ec4899" stroke-width="1.4"  marker-end="url(#arrowhead)"/>
+<line x1="560" y1="375" x2="650" y2="375" stroke="#ec4899" stroke-width="1.4"  marker-end="url(#arrowhead)"/>
+<line x1="560" y1="465" x2="650" y2="465" stroke="#f87171" stroke-width="1.4"  marker-end="url(#arrowhead)"/>
+<line x1="850" y1="285" x2="940" y2="285" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrowhead)"/>
+<line x1="750" y1="320" x2="750" y2="340" stroke="#ec4899" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrowhead)"/>
+<rect x="70" y="550" width="380" height="110" rx="12" fill="none" stroke="none" stroke-width="1.4"/>
+<text x="260.0" y="609.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle"></text>
+<text x="70" y="555" fill="#e2e8f0" font-size="13" font-weight="600">Scaling notes</text>
+<text x="70" y="578" fill="#94a3b8" font-size="11">API + Worker are stateless → scale horizontally behind the LB</text>
+<text x="70" y="598" fill="#94a3b8" font-size="11">Scheduler must stay a single active instance (leader election</text>
+<text x="70" y="618" fill="#94a3b8" font-size="11">  via Postgres advisory lock if run redundantly for HA)</text>
+<text x="70" y="638" fill="#94a3b8" font-size="11">Postgres read replica offloads dashboard analytics queries</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg viewBox="0 0 1300 950" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="1300" height="950" fill="#0a0c14"/>
+<text x="40" y="35" fill="#f1f5f9" font-size="20" font-weight="600">Sequence: Job Creation → Scheduling → Execution → Retry → Dead Letter</text>
+<rect x="30.0" y="70" width="140" height="40" rx="8" fill="#8b5cf6"/>
+<text x="100.0" y="96" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">Client</text>
+<line x1="100.0" y1="110" x2="100.0" y2="910" stroke="#2a2d3e" stroke-width="1.5"/>
+<rect x="305.0" y="70" width="140" height="40" rx="8" fill="#22d3ee"/>
+<text x="375.0" y="96" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">API Server</text>
+<line x1="375.0" y1="110" x2="375.0" y2="910" stroke="#2a2d3e" stroke-width="1.5"/>
+<rect x="580.0" y="70" width="140" height="40" rx="8" fill="#ec4899"/>
+<text x="650.0" y="96" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">Postgres</text>
+<line x1="650.0" y1="110" x2="650.0" y2="910" stroke="#2a2d3e" stroke-width="1.5"/>
+<rect x="855.0" y="70" width="140" height="40" rx="8" fill="#f59e0b"/>
+<text x="925.0" y="96" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">Worker</text>
+<line x1="925.0" y1="110" x2="925.0" y2="910" stroke="#2a2d3e" stroke-width="1.5"/>
+<rect x="1130.0" y="70" width="140" height="40" rx="8" fill="#a3e635"/>
+<text x="1200.0" y="96" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">Scheduler</text>
+<line x1="1200.0" y1="110" x2="1200.0" y2="910" stroke="#2a2d3e" stroke-width="1.5"/>
+<line x1="100.0" y1="150" x2="367.0" y2="150" stroke="#8b5cf6" stroke-width="1.6" />
+<path d="M 375.0 150 L 365.0 144 L 365.0 156 Z" fill="#8b5cf6"/>
+<text x="237.5" y="142" fill="#8b5cf6" font-size="11" text-anchor="middle">POST /queues/:id/jobs</text>
+<line x1="375.0" y1="192" x2="642.0" y2="192" stroke="#22d3ee" stroke-width="1.6" />
+<path d="M 650.0 192 L 640.0 186 L 640.0 198 Z" fill="#22d3ee"/>
+<text x="512.5" y="184" fill="#22d3ee" font-size="11" text-anchor="middle">INSERT Job (status=PENDING)</text>
+<line x1="650.0" y1="234" x2="383.0" y2="234" stroke="#22d3ee" stroke-width="1.6" />
+<path d="M 375.0 234 L 385.0 228 L 385.0 240 Z" fill="#22d3ee"/>
+<text x="512.5" y="226" fill="#22d3ee" font-size="11" text-anchor="middle">row committed</text>
+<line x1="375.0" y1="276" x2="108.0" y2="276" stroke="#8b5cf6" stroke-width="1.6" />
+<path d="M 100.0 276 L 110.0 270 L 110.0 282 Z" fill="#8b5cf6"/>
+<text x="237.5" y="268" fill="#8b5cf6" font-size="11" text-anchor="middle">201 Created { job }</text>
+<text x="825.0" y="328" fill="#f59e0b" font-size="11" font-style="italic">— worker polling loop (every pollIntervalMs) —</text>
+<line x1="925.0" y1="348" x2="658.0" y2="348" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 3"/>
+<path d="M 650.0 348 L 660.0 342 L 660.0 354 Z" fill="#64748b"/>
+<text x="787.5" y="340" fill="#64748b" font-size="11" text-anchor="middle">SELECT ... FOR UPDATE SKIP LOCKED</text>
+<line x1="650.0" y1="390" x2="917.0" y2="390" stroke="#64748b" stroke-width="1.6" />
+<path d="M 925.0 390 L 915.0 384 L 915.0 396 Z" fill="#64748b"/>
+<text x="787.5" y="382" fill="#64748b" font-size="11" text-anchor="middle">candidate rows</text>
+<line x1="925.0" y1="432" x2="658.0" y2="432" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 3"/>
+<path d="M 650.0 432 L 660.0 426 L 660.0 438 Z" fill="#64748b"/>
+<text x="787.5" y="424" fill="#64748b" font-size="11" text-anchor="middle">UPDATE status=ACTIVE, lockedBy=workerId</text>
+<path d="M 925.0 474 C 1015.0 459, 1015.0 489, 925.0 484" fill="none" stroke="#a3e635" stroke-width="1.6" />
+<text x="945.0" y="468" fill="#a3e635" font-size="11">execute handler(job)</text>
+<text x="100.0" y="526" fill="#34d399" font-size="12" font-weight="600">[ success path ]</text>
+<line x1="925.0" y1="550" x2="658.0" y2="550" stroke="#34d399" stroke-width="1.6" />
+<path d="M 650.0 550 L 660.0 544 L 660.0 556 Z" fill="#34d399"/>
+<text x="787.5" y="542" fill="#34d399" font-size="11" text-anchor="middle">UPDATE JobExecution SUCCEEDED, Job COMPLETED</text>
+<text x="100.0" y="602" fill="#fb7185" font-size="12" font-weight="600">[ failure path — attempts &lt; maxAttempts ]</text>
+<line x1="925.0" y1="626" x2="658.0" y2="626" stroke="#fb7185" stroke-width="1.6" />
+<path d="M 650.0 626 L 660.0 620 L 660.0 632 Z" fill="#fb7185"/>
+<text x="787.5" y="618" fill="#fb7185" font-size="11" text-anchor="middle">UPDATE JobExecution FAILED, Job RETRYING, runAt=now+backoff(attempt)</text>
+<text x="100.0" y="678" fill="#e11d48" font-size="12" font-weight="600">[ exhausted — attempts ≥ maxAttempts ]</text>
+<line x1="925.0" y1="702" x2="658.0" y2="702" stroke="#e11d48" stroke-width="1.6" />
+<path d="M 650.0 702 L 660.0 696 L 660.0 708 Z" fill="#e11d48"/>
+<text x="787.5" y="694" fill="#e11d48" font-size="11" text-anchor="middle">INSERT DeadLetterQueue, Job status=DEAD</text>
+<text x="1050.0" y="758" fill="#f59e0b" font-size="11" font-style="italic">— scheduler tick (every TICK_MS) —</text>
+<line x1="1200.0" y1="778" x2="658.0" y2="778" stroke="#f59e0b" stroke-width="1.6" />
+<path d="M 650.0 778 L 660.0 772 L 660.0 784 Z" fill="#f59e0b"/>
+<text x="925.0" y="770" fill="#f59e0b" font-size="11" text-anchor="middle">heartbeat sweep: release stale ACTIVE locks → WAITING</text>
+</svg>

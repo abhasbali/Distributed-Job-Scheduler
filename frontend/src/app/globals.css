@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+html, body {
+  @apply bg-base-950 text-slate-100;
+  font-family: var(--font-body);
+}
+
+/* Aurora animated gradient backdrop, layered behind all pages */
+.aurora-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: #05060a;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(139,92,246,0.28), transparent 40%),
+    radial-gradient(circle at 80% 0%, rgba(34,211,238,0.24), transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(236,72,153,0.20), transparent 45%);
+  animation: drift 18s ease-in-out infinite;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-strong {
+  background: rgba(18, 20, 31, 0.65);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, #8b5cf6, #22d3ee, #ec4899, #8b5cf6);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.4); border-radius: 999px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }

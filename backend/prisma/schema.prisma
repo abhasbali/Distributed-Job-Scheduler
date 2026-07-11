@@ -1,0 +1,434 @@
+// ============================================================================
+// Distributed Job Scheduler - Database Schema
+// PostgreSQL via Prisma ORM
+// ============================================================================
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------------------------------
+// ENUMS
+// ----------------------------------------------------------------------------
+
+enum Role {
+  OWNER
+  ADMIN
+  DEVELOPER
+  VIEWER
+}
+
+enum JobType {
+  IMMEDIATE
+  DELAYED
+  SCHEDULED
+  CRON
+  RECURRING
+  BATCH
+}
+
+enum JobStatus {
+  PENDING
+  WAITING
+  ACTIVE
+  COMPLETED
+  FAILED
+  RETRYING
+  DELAYED
+  DEAD
+  CANCELLED
+}
+
+enum ExecutionStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  TIMED_OUT
+}
+
+enum RetryStrategy {
+  FIXED
+  LINEAR
+  EXPONENTIAL
+}
+
+enum QueueState {
+  ACTIVE
+  PAUSED
+}
+
+enum WorkerStatus {
+  ONLINE
+  OFFLINE
+  DRAINING
+  CRASHED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  PAUSE
+  RESUME
+  RETRY
+  CANCEL
+}
+
+// ----------------------------------------------------------------------------
+// AUTH & IDENTITY
+// ----------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String
+  name          String
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  memberships   OrganizationMember[]
+  sessions      Session[]
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent    String?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model RefreshToken {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  replacedBy  String?
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@map("refresh_tokens")
+}
+
+// ----------------------------------------------------------------------------
+// ORGANIZATIONS / PROJECTS / RBAC
+// ----------------------------------------------------------------------------
+
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members   OrganizationMember[]
+  projects  Project[]
+  auditLogs AuditLog[]
+
+  @@index([slug])
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           Role         @default(DEVELOPER)
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@map("organization_members")
+}
+
+model Project {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  slug           String
+  description    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  queues         Queue[]
+  auditLogs      AuditLog[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+  @@map("projects")
+}
+
+// ----------------------------------------------------------------------------
+// QUEUES
+// ----------------------------------------------------------------------------
+
+model Queue {
+  id                String     @id @default(uuid())
+  projectId         String
+  project           Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?
+  state             QueueState @default(ACTIVE)
+  concurrencyLimit  Int        @default(5)
+  maxWorkers        Int        @default(10)
+  defaultPriority   Int        @default(0)
+  retryPolicyId     String?
+  retryPolicy       RetryPolicy? @relation(fields: [retryPolicyId], references: [id])
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  jobs              Job[]
+  scheduledJobs     ScheduledJob[]
+  workers           Worker[]
+  queueMetrics      QueueMetric[]
+
+  @@unique([projectId, name])
+  @@index([projectId])
+  @@index([state])
+  @@map("queues")
+}
+
+model RetryPolicy {
+  id             String        @id @default(uuid())
+  name           String
+  strategy       RetryStrategy @default(EXPONENTIAL)
+  baseDelayMs    Int           @default(1000)
+  maxDelayMs     Int           @default(3600000)
+  maxAttempts    Int           @default(5)
+  jitter         Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  queues         Queue[]
+  jobs           Job[]
+
+  @@map("retry_policies")
+}
+
+// ----------------------------------------------------------------------------
+// JOBS
+// ----------------------------------------------------------------------------
+
+model Job {
+  id              String     @id @default(uuid())
+  queueId         String
+  queue           Queue      @relation(fields: [queueId], references: [id], onDelete: Cascade)
+  name            String
+  type            JobType    @default(IMMEDIATE)
+  status          JobStatus  @default(PENDING)
+  payload         Json
+  priority        Int        @default(0)
+  attempts        Int        @default(0)
+  maxAttempts     Int        @default(5)
+  retryPolicyId   String?
+  retryPolicy     RetryPolicy? @relation(fields: [retryPolicyId], references: [id])
+  runAt           DateTime   @default(now())
+  lockedAt        DateTime?
+  lockedBy        String?
+  batchId         String?
+  parentJobId     String?
+  parent          Job?       @relation("JobDependency", fields: [parentJobId], references: [id])
+  children        Job[]      @relation("JobDependency")
+  idempotencyKey  String?
+  cronExpression  String?
+  timezone        String?    @default("UTC")
+  timeoutMs       Int        @default(300000)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  completedAt     DateTime?
+
+  executions      JobExecution[]
+  logs            JobLog[]
+  deadLetters     DeadLetterQueue[]
+
+  @@unique([queueId, idempotencyKey])
+  @@index([queueId, status, runAt])
+  @@index([status, priority])
+  @@index([lockedBy])
+  @@index([batchId])
+  @@index([parentJobId])
+  @@map("jobs")
+}
+
+model JobExecution {
+  id           String          @id @default(uuid())
+  jobId        String
+  job          Job             @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  workerId     String?
+  worker       Worker?         @relation(fields: [workerId], references: [id])
+  attemptNumber Int
+  status       ExecutionStatus @default(RUNNING)
+  startedAt    DateTime        @default(now())
+  finishedAt   DateTime?
+  durationMs   Int?
+  errorMessage String?
+  errorStack   String?
+  result       Json?
+
+  @@index([jobId])
+  @@index([workerId])
+  @@index([status])
+  @@map("job_executions")
+}
+
+model JobLog {
+  id        String   @id @default(uuid())
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  level     String   @default("info")
+  message   String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([jobId])
+  @@index([createdAt])
+  @@map("job_logs")
+}
+
+model DeadLetterQueue {
+  id            String   @id @default(uuid())
+  jobId         String
+  job           Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  reason        String
+  failedPayload Json
+  lastError     String?
+  movedAt       DateTime @default(now())
+  reprocessedAt DateTime?
+
+  @@index([jobId])
+  @@index([movedAt])
+  @@map("dead_letter_queue")
+}
+
+// ----------------------------------------------------------------------------
+// SCHEDULER
+// ----------------------------------------------------------------------------
+
+model ScheduledJob {
+  id             String    @id @default(uuid())
+  queueId        String
+  queue          Queue     @relation(fields: [queueId], references: [id], onDelete: Cascade)
+  name           String
+  jobTemplate    Json
+  cronExpression String?
+  intervalMs     Int?
+  timezone       String    @default("UTC")
+  isActive       Boolean   @default(true)
+  lastRunAt      DateTime?
+  nextRunAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([queueId])
+  @@index([nextRunAt, isActive])
+  @@map("scheduled_jobs")
+}
+
+// ----------------------------------------------------------------------------
+// WORKERS
+// ----------------------------------------------------------------------------
+
+model Worker {
+  id           String        @id @default(uuid())
+  queueId      String
+  queue        Queue         @relation(fields: [queueId], references: [id], onDelete: Cascade)
+  hostname     String
+  pid          Int?
+  status       WorkerStatus  @default(ONLINE)
+  concurrency  Int           @default(1)
+  startedAt    DateTime      @default(now())
+  stoppedAt    DateTime?
+
+  heartbeats   WorkerHeartbeat[]
+  executions   JobExecution[]
+
+  @@index([queueId])
+  @@index([status])
+  @@map("workers")
+}
+
+model WorkerHeartbeat {
+  id         String   @id @default(uuid())
+  workerId   String
+  worker     Worker   @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  receivedAt DateTime @default(now())
+  cpuLoad    Float?
+  memoryMb   Float?
+  activeJobs Int      @default(0)
+
+  @@index([workerId, receivedAt])
+  @@map("worker_heartbeats")
+}
+
+// ----------------------------------------------------------------------------
+// METRICS
+// ----------------------------------------------------------------------------
+
+model QueueMetric {
+  id               String   @id @default(uuid())
+  queueId          String
+  queue            Queue    @relation(fields: [queueId], references: [id], onDelete: Cascade)
+  bucketStart      DateTime
+  completedCount   Int      @default(0)
+  failedCount      Int      @default(0)
+  retriedCount     Int      @default(0)
+  deadLetterCount  Int      @default(0)
+  avgDurationMs    Float?
+  throughputPerMin Float?
+
+  @@unique([queueId, bucketStart])
+  @@index([queueId, bucketStart])
+  @@map("queue_metrics")
+}
+
+// ----------------------------------------------------------------------------
+// AUDIT
+// ----------------------------------------------------------------------------
+
+model AuditLog {
+  id             String        @id @default(uuid())
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  projectId      String?
+  project        Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action         AuditAction
+  entityType     String
+  entityId       String?
+  metadata       Json?
+  ipAddress      String?
+  createdAt      DateTime      @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}

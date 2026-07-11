@@ -1,0 +1,221 @@
+<svg viewBox="0 0 1900 1500" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="crow" markerWidth="14" markerHeight="14" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#7c8bab" stroke-width="1.2"/></marker></defs>
+<rect width="1900" height="1500" fill="#0a0c14"/>
+<text x="40" y="40" fill="#f1f5f9" font-size="22" font-weight="600">Distributed Job Scheduler — Entity Relationship Diagram</text>
+<text x="40" y="62" fill="#94a3b8" font-size="12">PK = primary key · FK = foreign key · lines show cascade-relevant relationships</text>
+<g>
+<rect x="40" y="110" width="260" height="140" rx="10" fill="#12141f" stroke="#8b5cf6" stroke-width="1.4"/>
+<rect x="40" y="110" width="260" height="30" rx="10" fill="#8b5cf6"/>
+<rect x="40" y="130" width="260" height="10" fill="#8b5cf6"/>
+<text x="170.0" y="130" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">User</text>
+<text x="54" y="155" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="54" y="175" fill="#94a3b8" font-size="11" font-weight="400">email (unique)</text>
+<text x="54" y="195" fill="#94a3b8" font-size="11" font-weight="400">passwordHash</text>
+<text x="54" y="215" fill="#94a3b8" font-size="11" font-weight="400">name</text>
+<text x="54" y="235" fill="#94a3b8" font-size="11" font-weight="400">isActive</text>
+</g>
+<g>
+<rect x="40" y="320" width="260" height="140" rx="10" fill="#12141f" stroke="#8b5cf6" stroke-width="1.4"/>
+<rect x="40" y="320" width="260" height="30" rx="10" fill="#8b5cf6"/>
+<rect x="40" y="340" width="260" height="10" fill="#8b5cf6"/>
+<text x="170.0" y="340" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">Session</text>
+<text x="54" y="365" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="54" y="385" fill="#cbd5e1" font-size="11" font-weight="600">userId (FK)</text>
+<text x="54" y="405" fill="#94a3b8" font-size="11" font-weight="400">userAgent</text>
+<text x="54" y="425" fill="#94a3b8" font-size="11" font-weight="400">ipAddress</text>
+<text x="54" y="445" fill="#94a3b8" font-size="11" font-weight="400">expiresAt</text>
+</g>
+<g>
+<rect x="40" y="500" width="260" height="140" rx="10" fill="#12141f" stroke="#8b5cf6" stroke-width="1.4"/>
+<rect x="40" y="500" width="260" height="30" rx="10" fill="#8b5cf6"/>
+<rect x="40" y="520" width="260" height="10" fill="#8b5cf6"/>
+<text x="170.0" y="520" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">RefreshToken</text>
+<text x="54" y="545" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="54" y="565" fill="#cbd5e1" font-size="11" font-weight="600">userId (FK)</text>
+<text x="54" y="585" fill="#94a3b8" font-size="11" font-weight="400">tokenHash</text>
+<text x="54" y="605" fill="#94a3b8" font-size="11" font-weight="400">expiresAt</text>
+<text x="54" y="625" fill="#94a3b8" font-size="11" font-weight="400">revokedAt</text>
+</g>
+<g>
+<rect x="380" y="110" width="260" height="100" rx="10" fill="#12141f" stroke="#22d3ee" stroke-width="1.4"/>
+<rect x="380" y="110" width="260" height="30" rx="10" fill="#22d3ee"/>
+<rect x="380" y="130" width="260" height="10" fill="#22d3ee"/>
+<text x="510.0" y="130" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">Organization</text>
+<text x="394" y="155" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="394" y="175" fill="#94a3b8" font-size="11" font-weight="400">name</text>
+<text x="394" y="195" fill="#94a3b8" font-size="11" font-weight="400">slug (unique)</text>
+</g>
+<g>
+<rect x="380" y="260" width="260" height="120" rx="10" fill="#12141f" stroke="#22d3ee" stroke-width="1.4"/>
+<rect x="380" y="260" width="260" height="30" rx="10" fill="#22d3ee"/>
+<rect x="380" y="280" width="260" height="10" fill="#22d3ee"/>
+<text x="510.0" y="280" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">OrganizationMember</text>
+<text x="394" y="305" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="394" y="325" fill="#cbd5e1" font-size="11" font-weight="600">organizationId (FK)</text>
+<text x="394" y="345" fill="#cbd5e1" font-size="11" font-weight="600">userId (FK)</text>
+<text x="394" y="365" fill="#94a3b8" font-size="11" font-weight="400">role</text>
+</g>
+<g>
+<rect x="380" y="420" width="260" height="120" rx="10" fill="#12141f" stroke="#22d3ee" stroke-width="1.4"/>
+<rect x="380" y="420" width="260" height="30" rx="10" fill="#22d3ee"/>
+<rect x="380" y="440" width="260" height="10" fill="#22d3ee"/>
+<text x="510.0" y="440" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">Project</text>
+<text x="394" y="465" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="394" y="485" fill="#cbd5e1" font-size="11" font-weight="600">organizationId (FK)</text>
+<text x="394" y="505" fill="#94a3b8" font-size="11" font-weight="400">name</text>
+<text x="394" y="525" fill="#94a3b8" font-size="11" font-weight="400">slug</text>
+</g>
+<g>
+<rect x="380" y="590" width="260" height="160" rx="10" fill="#12141f" stroke="#22d3ee" stroke-width="1.4"/>
+<rect x="380" y="590" width="260" height="30" rx="10" fill="#22d3ee"/>
+<rect x="380" y="610" width="260" height="10" fill="#22d3ee"/>
+<text x="510.0" y="610" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">AuditLog</text>
+<text x="394" y="635" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="394" y="655" fill="#cbd5e1" font-size="11" font-weight="600">organizationId (FK)</text>
+<text x="394" y="675" fill="#cbd5e1" font-size="11" font-weight="600">projectId (FK)</text>
+<text x="394" y="695" fill="#cbd5e1" font-size="11" font-weight="600">userId (FK)</text>
+<text x="394" y="715" fill="#94a3b8" font-size="11" font-weight="400">action</text>
+<text x="394" y="735" fill="#94a3b8" font-size="11" font-weight="400">entityType</text>
+</g>
+<g>
+<rect x="740" y="110" width="260" height="180" rx="10" fill="#12141f" stroke="#ec4899" stroke-width="1.4"/>
+<rect x="740" y="110" width="260" height="30" rx="10" fill="#ec4899"/>
+<rect x="740" y="130" width="260" height="10" fill="#ec4899"/>
+<text x="870.0" y="130" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">Queue</text>
+<text x="754" y="155" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="754" y="175" fill="#cbd5e1" font-size="11" font-weight="600">projectId (FK)</text>
+<text x="754" y="195" fill="#94a3b8" font-size="11" font-weight="400">name</text>
+<text x="754" y="215" fill="#94a3b8" font-size="11" font-weight="400">state</text>
+<text x="754" y="235" fill="#94a3b8" font-size="11" font-weight="400">concurrencyLimit</text>
+<text x="754" y="255" fill="#94a3b8" font-size="11" font-weight="400">maxWorkers</text>
+<text x="754" y="275" fill="#cbd5e1" font-size="11" font-weight="600">retryPolicyId (FK)</text>
+</g>
+<g>
+<rect x="740" y="320" width="260" height="180" rx="10" fill="#12141f" stroke="#ec4899" stroke-width="1.4"/>
+<rect x="740" y="320" width="260" height="30" rx="10" fill="#ec4899"/>
+<rect x="740" y="340" width="260" height="10" fill="#ec4899"/>
+<text x="870.0" y="340" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">RetryPolicy</text>
+<text x="754" y="365" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="754" y="385" fill="#94a3b8" font-size="11" font-weight="400">name</text>
+<text x="754" y="405" fill="#94a3b8" font-size="11" font-weight="400">strategy</text>
+<text x="754" y="425" fill="#94a3b8" font-size="11" font-weight="400">baseDelayMs</text>
+<text x="754" y="445" fill="#94a3b8" font-size="11" font-weight="400">maxDelayMs</text>
+<text x="754" y="465" fill="#94a3b8" font-size="11" font-weight="400">maxAttempts</text>
+<text x="754" y="485" fill="#94a3b8" font-size="11" font-weight="400">jitter</text>
+</g>
+<g>
+<rect x="740" y="500" width="260" height="160" rx="10" fill="#12141f" stroke="#ec4899" stroke-width="1.4"/>
+<rect x="740" y="500" width="260" height="30" rx="10" fill="#ec4899"/>
+<rect x="740" y="520" width="260" height="10" fill="#ec4899"/>
+<text x="870.0" y="520" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">ScheduledJob</text>
+<text x="754" y="545" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="754" y="565" fill="#cbd5e1" font-size="11" font-weight="600">queueId (FK)</text>
+<text x="754" y="585" fill="#94a3b8" font-size="11" font-weight="400">cronExpression</text>
+<text x="754" y="605" fill="#94a3b8" font-size="11" font-weight="400">intervalMs</text>
+<text x="754" y="625" fill="#94a3b8" font-size="11" font-weight="400">timezone</text>
+<text x="754" y="645" fill="#94a3b8" font-size="11" font-weight="400">nextRunAt</text>
+</g>
+<g>
+<rect x="1120" y="110" width="260" height="240" rx="10" fill="#12141f" stroke="#f59e0b" stroke-width="1.4"/>
+<rect x="1120" y="110" width="260" height="30" rx="10" fill="#f59e0b"/>
+<rect x="1120" y="130" width="260" height="10" fill="#f59e0b"/>
+<text x="1250.0" y="130" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">Job</text>
+<text x="1134" y="155" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="1134" y="175" fill="#cbd5e1" font-size="11" font-weight="600">queueId (FK)</text>
+<text x="1134" y="195" fill="#cbd5e1" font-size="11" font-weight="600">retryPolicyId (FK)</text>
+<text x="1134" y="215" fill="#cbd5e1" font-size="11" font-weight="600">parentJobId (FK, self)</text>
+<text x="1134" y="235" fill="#94a3b8" font-size="11" font-weight="400">status</text>
+<text x="1134" y="255" fill="#94a3b8" font-size="11" font-weight="400">priority</text>
+<text x="1134" y="275" fill="#94a3b8" font-size="11" font-weight="400">attempts</text>
+<text x="1134" y="295" fill="#94a3b8" font-size="11" font-weight="400">runAt</text>
+<text x="1134" y="315" fill="#94a3b8" font-size="11" font-weight="400">lockedBy</text>
+<text x="1134" y="335" fill="#94a3b8" font-size="11" font-weight="400">batchId</text>
+</g>
+<g>
+<rect x="1120" y="400" width="260" height="160" rx="10" fill="#12141f" stroke="#f59e0b" stroke-width="1.4"/>
+<rect x="1120" y="400" width="260" height="30" rx="10" fill="#f59e0b"/>
+<rect x="1120" y="420" width="260" height="10" fill="#f59e0b"/>
+<text x="1250.0" y="420" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">JobExecution</text>
+<text x="1134" y="445" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="1134" y="465" fill="#cbd5e1" font-size="11" font-weight="600">jobId (FK)</text>
+<text x="1134" y="485" fill="#cbd5e1" font-size="11" font-weight="600">workerId (FK)</text>
+<text x="1134" y="505" fill="#94a3b8" font-size="11" font-weight="400">attemptNumber</text>
+<text x="1134" y="525" fill="#94a3b8" font-size="11" font-weight="400">status</text>
+<text x="1134" y="545" fill="#94a3b8" font-size="11" font-weight="400">durationMs</text>
+</g>
+<g>
+<rect x="1120" y="590" width="260" height="120" rx="10" fill="#12141f" stroke="#f59e0b" stroke-width="1.4"/>
+<rect x="1120" y="590" width="260" height="30" rx="10" fill="#f59e0b"/>
+<rect x="1120" y="610" width="260" height="10" fill="#f59e0b"/>
+<text x="1250.0" y="610" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">JobLog</text>
+<text x="1134" y="635" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="1134" y="655" fill="#cbd5e1" font-size="11" font-weight="600">jobId (FK)</text>
+<text x="1134" y="675" fill="#94a3b8" font-size="11" font-weight="400">level</text>
+<text x="1134" y="695" fill="#94a3b8" font-size="11" font-weight="400">message</text>
+</g>
+<g>
+<rect x="1120" y="720" width="260" height="140" rx="10" fill="#12141f" stroke="#f59e0b" stroke-width="1.4"/>
+<rect x="1120" y="720" width="260" height="30" rx="10" fill="#f59e0b"/>
+<rect x="1120" y="740" width="260" height="10" fill="#f59e0b"/>
+<text x="1250.0" y="740" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">DeadLetterQueue</text>
+<text x="1134" y="765" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="1134" y="785" fill="#cbd5e1" font-size="11" font-weight="600">jobId (FK)</text>
+<text x="1134" y="805" fill="#94a3b8" font-size="11" font-weight="400">reason</text>
+<text x="1134" y="825" fill="#94a3b8" font-size="11" font-weight="400">lastError</text>
+<text x="1134" y="845" fill="#94a3b8" font-size="11" font-weight="400">movedAt</text>
+</g>
+<g>
+<rect x="1500" y="110" width="260" height="140" rx="10" fill="#12141f" stroke="#a3e635" stroke-width="1.4"/>
+<rect x="1500" y="110" width="260" height="30" rx="10" fill="#a3e635"/>
+<rect x="1500" y="130" width="260" height="10" fill="#a3e635"/>
+<text x="1630.0" y="130" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">Worker</text>
+<text x="1514" y="155" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="1514" y="175" fill="#cbd5e1" font-size="11" font-weight="600">queueId (FK)</text>
+<text x="1514" y="195" fill="#94a3b8" font-size="11" font-weight="400">hostname</text>
+<text x="1514" y="215" fill="#94a3b8" font-size="11" font-weight="400">status</text>
+<text x="1514" y="235" fill="#94a3b8" font-size="11" font-weight="400">concurrency</text>
+</g>
+<g>
+<rect x="1500" y="300" width="260" height="140" rx="10" fill="#12141f" stroke="#a3e635" stroke-width="1.4"/>
+<rect x="1500" y="300" width="260" height="30" rx="10" fill="#a3e635"/>
+<rect x="1500" y="320" width="260" height="10" fill="#a3e635"/>
+<text x="1630.0" y="320" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">WorkerHeartbeat</text>
+<text x="1514" y="345" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="1514" y="365" fill="#cbd5e1" font-size="11" font-weight="600">workerId (FK)</text>
+<text x="1514" y="385" fill="#94a3b8" font-size="11" font-weight="400">receivedAt</text>
+<text x="1514" y="405" fill="#94a3b8" font-size="11" font-weight="400">cpuLoad</text>
+<text x="1514" y="425" fill="#94a3b8" font-size="11" font-weight="400">activeJobs</text>
+</g>
+<g>
+<rect x="1500" y="480" width="260" height="140" rx="10" fill="#12141f" stroke="#a3e635" stroke-width="1.4"/>
+<rect x="1500" y="480" width="260" height="30" rx="10" fill="#a3e635"/>
+<rect x="1500" y="500" width="260" height="10" fill="#a3e635"/>
+<text x="1630.0" y="500" fill="#0a0c14" font-size="13" font-weight="700" text-anchor="middle">QueueMetric</text>
+<text x="1514" y="525" fill="#f1f5f9" font-size="11" font-weight="600">id (PK)</text>
+<text x="1514" y="545" fill="#cbd5e1" font-size="11" font-weight="600">queueId (FK)</text>
+<text x="1514" y="565" fill="#94a3b8" font-size="11" font-weight="400">bucketStart</text>
+<text x="1514" y="585" fill="#94a3b8" font-size="11" font-weight="400">completedCount</text>
+<text x="1514" y="605" fill="#94a3b8" font-size="11" font-weight="400">throughputPerMin</text>
+</g>
+<path d="M 40 390.0 C 170.0 390.0, 170.0 180.0, 300 180.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 40 570.0 C 170.0 570.0, 170.0 180.0, 300 180.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 380 320.0 C 510.0 320.0, 510.0 160.0, 640 160.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 380 270 C 340.0 270, 340.0 180.0, 300 180.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 380 480.0 C 510.0 480.0, 510.0 160.0, 640 160.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 380 670.0 C 510.0 670.0, 510.0 160.0, 640 160.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 380 670.0 C 510.0 670.0, 510.0 480.0, 640 480.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 380 600 C 340.0 600, 340.0 180.0, 300 180.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 740 120 C 690.0 120, 690.0 480.0, 640 480.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 740 200.0 C 870.0 200.0, 870.0 410.0, 1000 410.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 740 580.0 C 870.0 580.0, 870.0 200.0, 1000 200.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 1120 120 C 1060.0 120, 1060.0 200.0, 1000 200.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 1120 120 C 1060.0 120, 1060.0 410.0, 1000 410.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 1120 480.0 C 1250.0 480.0, 1250.0 230.0, 1380 230.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 1120 480.0 C 1440.0 480.0, 1440.0 180.0, 1760 180.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 1120 650.0 C 1250.0 650.0, 1250.0 230.0, 1380 230.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 1120 790.0 C 1250.0 790.0, 1250.0 230.0, 1380 230.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 1500 120 C 1250.0 120, 1250.0 200.0, 1000 200.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 1500 370.0 C 1630.0 370.0, 1630.0 180.0, 1760 180.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<path d="M 1500 490 C 1250.0 490, 1250.0 200.0, 1000 200.0" fill="none" stroke="#3f4257" stroke-width="1.2" marker-end="url(#crow)"/>
+<text x="40" y="1470" fill="#475569" font-size="11">Color groups: violet = identity/auth · cyan = org/RBAC/audit · pink = queue config · amber = job execution · lime = workers/metrics</text>
+</svg>
